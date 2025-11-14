@@ -1,0 +1,67 @@
+<div class="chatbot-container">
+  <!-- Chat Toggle Button -->
+  <button class="chat-toggle" (click)="toggleChat()" [class.active]="isChatOpen">
+    <span class="icon">💬</span>
+    <span class="text">AI Fashion Assistant</span>
+  </button>
+
+  <!-- Chat Window -->
+  <div class="chat-window" [class.open]="isChatOpen">
+    <div class="chat-header">
+      <h3>AI Fashion Assistant</h3>
+      <button class="close-btn" (click)="toggleChat()">×</button>
+    </div>
+
+    <div class="chat-messages">
+      <div *ngFor="let message of messages" class="message" [class.user-message]="message.isUser"
+        [class.ai-message]="!message.isUser">
+        <div class="message-content">
+          <p>{{ message.text }}</p>
+          <span class="timestamp">{{ message.timestamp | date:'short' }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="isLoading" class="message ai-message">
+        <div class="message-content loading">
+          <div class="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Recommendations -->
+    <div class="product-results" *ngIf="products.length > 0">
+      <h4>Recommended Products ({{ products.length }})</h4>
+      <div class="product-grid">
+        <div *ngFor="let product of products" class="product-card">
+          <div class="product-image">
+            <img [src]="product.imageUrls[0] || 'assets/placeholder.svg'" [alt]="product.name"
+              onerror="this.src='assets/placeholder.svg'">
+          </div>
+          <div class="product-info">
+            <h5>{{ product.name }}</h5>
+            <p class="price">₹{{ product.price }}</p>
+            <p class="details">{{ product.color }} • {{ product.category }}</p>
+            <div class="tags">
+              <span class="tag">{{ product.gender }}</span>
+              <span class="tag" *ngIf="product.style">{{ product.style }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="chat-input">
+      <input type="text" [(ngModel)]="userInput" (keypress)="onKeyPress($event)"
+        placeholder="Type your message... (e.g., 'black dress for party')" [disabled]="isLoading">
+      <button (click)="sendMessage()" [disabled]="!userInput.trim() || isLoading">
+        <span *ngIf="!isLoading">Send</span>
+        <span *ngIf="isLoading">...</span>
+      </button>
+    </div>
+  </div>
+</div>
